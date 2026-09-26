@@ -1,5 +1,6 @@
-/* SVG piano keyboard that lights up the notes currently sounding.
-   Also usable as an interactive input (click keys) for the theory labs. */
+/* SVG piano keyboard that lights up the notes currently sounding (orange) and, underneath,
+   the tones of the current chord (blue). Also usable as an interactive input (click keys)
+   for the theory labs. */
 (function () {
   'use strict';
 
@@ -15,6 +16,7 @@
     this.onTap = opts.onTap || null;
     this.keys = {};
     this.active = new Set();
+    this.chordSet = new Set();
     this.build();
   }
 
@@ -33,6 +35,8 @@
     var svgNS = 'http://www.w3.org/2000/svg';
     this.host.innerHTML = '';
     this.keys = {};
+    this.active = new Set();
+    this.chordSet = new Set();
     var whites = [];
     for (var m = this.low; m <= this.high; m++) if (!BLACK[m % 12]) whites.push(m);
     var W = 14, H = 62, BW = 8.4, BH = 38;
@@ -105,7 +109,21 @@
     this.active = next;
   };
 
+  /* Mark the tones of the current chord (kept while the sounding notes change on top of them). */
+  PianoKeyboard.prototype.setChord = function (midis) {
+    var next = new Set(midis);
+    var self = this;
+    this.chordSet.forEach(function (m) {
+      if (!next.has(m)) { var k = self.keys[m]; if (k) k.classList.remove('chord'); }
+    });
+    next.forEach(function (m) {
+      if (!self.chordSet.has(m)) { var k = self.keys[m]; if (k) k.classList.add('chord'); }
+    });
+    this.chordSet = next;
+  };
+
   PianoKeyboard.prototype.clear = function () { this.setActive([]); };
+  PianoKeyboard.prototype.clearChord = function () { this.setChord([]); };
 
   PianoKeyboard.noteName = function (midi) {
     return NAMES[midi % 12] + (Math.floor(midi / 12) - 1);

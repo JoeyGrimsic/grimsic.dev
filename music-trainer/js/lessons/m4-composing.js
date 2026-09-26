@@ -28,7 +28,7 @@ MT.registerModule({
           why: '<p>A seven-note subject — C D E F D E C, then a leap — is all the material there is. Bach passes it between the hands, turns it upside down, runs it in sequence, and within seven bars has modulated from C major to G major, all with two voices that never stop being melodies. If you want to know what “developing an idea” means in practice, this is the demonstration: the subject appears eleven times in these seven bars, and never twice the same way.</p>',
           note: 'The subject is marked where it enters. Bars 3–4 use the subject upside down (inverted) in the right hand while the left hand plays the second half of the subject in longer notes.',
           abc:
-'X:1\nT:Invention No. 1 in C major, BWV 772\nC:Johann Sebastian Bach\nM:4/4\nL:1/16\nQ:1/4=84\nK:C\n%%score {RH | LH}\nV:RH clef=treble\nV:LH clef=bass\n[V:RH] "^subject"z CDEF DEC G2c2 B2c2 | "^subject on G (the dominant)"dGAB cABG d2g2 f2g2 | "^inverted subject, in sequence"eagf egfa gfed cedf | edcB acbd cbag ^Fagb |\n[V:LH] z8 "^imitation, an octave lower"z C,D,E,F, D,E,C, | G,2G,,2 z4 "^imitation on G"z G,A,B, CA,B,G, | C2B,2 C2D2 E2G,2 A,2B,2 | C2E,2 ^F,2G,2 A,2B,2 C4- |\n[V:RH] A2D2 c3d BAG^F EGFA | GBAc Bdce dB/2c/2dg B2AG | "^cadence in G major"G2z2 z4 "^subject"z GAB cABG |]\n[V:LH] "^subject in the bass"CD,E,^F, G,E,F,D, G,2B,,2 C,2D,2 | E,2^F,2G,2E,2 B,,3C, D,2D,,2 | zG,A,B, CA,B,G, "^answer in G"D2G2 ^F2G2 |]\n',
+'X:1\nT:Invention No. 1 in C major, BWV 772\nC:Johann Sebastian Bach\nM:4/4\nL:1/16\nQ:1/4=84\nK:C\n%%score {RH | LH}\nV:RH clef=treble\nV:LH clef=bass\n[V:RH] "^subject"z "C"CDEF DEC G2c2 B2c2 | "G""^subject on G (the dominant)"dGAB cABG "G7"d2g2 f2g2 | "C""^inverted subject, in sequence"eagf egfa gfed cedf | "C"edcB "D7/F#"acbd "Am"cbag "D7/C"^Fagb |\n[V:LH] z8 "^imitation, an octave lower"z C,D,E,F, D,E,C, | G,2G,,2 z4 "^imitation on G"z G,A,B, CA,B,G, | C2B,2 C2D2 E2G,2 A,2B,2 | C2E,2 ^F,2G,2 A,2B,2 C4- |\n[V:RH] "G"A2D2 c3d BAG^F EGFA | "Em"GBAc "G"Bdce dB/2c/2dg "G/D"B2 "D"AG | "G""^cadence in G major"G2z2 z4 "^subject"z GAB cABG |]\n[V:LH] "^subject in the bass"CD,E,^F, G,E,F,D, G,2B,,2 C,2D,2 | E,2^F,2G,2E,2 B,,3C, D,2D,,2 | zG,A,B, CA,B,G, "^answer in G"D2G2 ^F2G2 |]\n',
           listen: [
             { bar: 1, label: 'Subject and imitation', text: 'The right hand states the subject: four notes up the scale, a turn back, then a leap up to G and a turn around C. Half a bar later the left hand plays exactly the same thing an octave lower while the right hand adds a countermelody. Imitation at the octave.' },
             { bar: 2, label: 'Imitation at the fifth', text: 'Now the subject starts on G — the dominant — in the right hand, and the left hand answers, again half a bar behind. The music has already begun to lean toward G major.' },
@@ -60,7 +60,7 @@ MT.registerModule({
           'Aim for a cadence in the <strong>dominant</strong> key at the end of the first section, exactly as Bach does.'
         ] },
         { type: 'exercise', html:
-          '<p>In the <a href="#/workshop">workshop</a>, write a one-bar subject in C in sixteenth notes (start with a rest, like Bach). Put it in the right hand in bar 1 and in the left hand an octave lower in bar 2; while the left hand plays it, give the right hand a countermelody that moves the opposite way. Then write bar 3 with the subject inverted. Three bars of real counterpoint is a genuine achievement — Bach’s students took months.</p>'
+          '<p>Write a one-bar subject in C in sixteenth notes (start with a rest, like Bach). Put it in the right hand in bar 1 and in the left hand an octave lower in bar 2; while the left hand plays it, give the right hand a countermelody that moves the opposite way. Then write bar 3 with the subject inverted. Three bars of real counterpoint is a genuine achievement — Bach’s students took months.</p>'
         }
       ]
     },
@@ -111,7 +111,7 @@ MT.registerModule({
           year: '2026',
           pedal: 0.4,
           why: '<p>Not a masterpiece — deliberately. This is what the process produces when you follow it plainly: a motif, a sequence, a half cadence, an answer, a trip to the dominant and a return. Every bar can be traced to a lesson in this course. Your version should sound better; use the toolkits.</p>',
-          note: 'Annotations mark each step of the plan. Open it in the workshop and change one thing at a time.',
+          note: 'Annotations mark each step of the plan. Follow the chord symbols and the chord display while it plays to hear how each step lands.',
           abc:
 'X:1\nT:Study in G\nC:Music Trainer\nM:3/4\nL:1/8\nQ:1/4=126\nK:G\n%%score {RH | LH}\nV:RH clef=treble\nV:LH clef=bass\n[V:RH] |: "^a: the motif""G"B2 d B G2 | "^sequence, a step down""D7"A2 c A F2 | "^climb to the high point""G"G2 B d g2 | "^half cadence""D"a2 f2 z2 |\n[V:LH] |: G,2 [B,D]2 [B,D]2 | D,2 [F,C]2 [F,C]2 | G,2 [B,D]2 [B,D]2 | D,2 [F,A,]2 [F,A,]2 |\n[V:RH] "^a\': the answer""G"B2 d B G2 | "^sequence, a step up""C"c2 e c G2 | "D7"d2 c A F2 | "^perfect authentic cadence""G"G6 :|\n[V:LH] G,2 [B,D]2 [B,D]2 | C,2 [E,G,]2 [E,G,]2 | D,2 [F,C]2 [F,C]2 | G,2 [B,D]2 G,,2 :|\n[V:RH] |: "^b: the motif in the dominant key""D"d2 f d A2 | "A7"^c2 e c G2 | "D"A2 d f a2 | "^half cadence in D""A7"g2 e ^c A2 |\n[V:LH] |: D,2 [F,A,]2 [F,A,]2 | A,,2 [^C,E,]2 [C,E,]2 | D,2 [F,A,]2 [F,A,]2 | A,,2 [^C,G,]2 [C,G,]2 |\n[V:RH] "^sequence home""Em"e2 g e B2 | "Am"c2 e c A2 | "D7"d2 c A F2 | "^final cadence""G"G6 :|\n[V:LH] E,2 [G,B,]2 [G,B,]2 | A,,2 [C,E,]2 [C,E,]2 | D,2 [F,C]2 [F,C]2 | G,2 [B,D]2 G,,2 :|\n',
           listen: [
@@ -131,7 +131,7 @@ MT.registerModule({
           ]
         },
         { type: 'callout', kind: 'try', title: 'Make it yours', html:
-          '<p>Click “Open in workshop” above and try, one at a time: (1) change the motif’s rhythm to eighth–eighth–quarter–quarter; (2) replace the waltz bass with an Alberti pattern; (3) put a Neapolitan chord (A♭ major) in bar 15; (4) add a seventh to every chord; (5) syncopate the melody by tying the last eighth of each bar into the next. Each change is one lesson applied. Notice which ones improve it and which ones fight the style — that judgement is composition.</p>'
+          '<p>Copy the Study in G into any notation app (the ABC source is under the player), or read it at the piano, and try, one at a time: (1) change the motif’s rhythm to eighth–eighth–quarter–quarter; (2) replace the waltz bass with an Alberti pattern; (3) put a Neapolitan chord (A♭ major) in bar 15; (4) add a seventh to every chord; (5) syncopate the melody by tying the last eighth of each bar into the next. Each change is one lesson applied. Notice which ones improve it and which ones fight the style — that judgement is composition.</p>'
         },
         { type: 'toolkit', items: [
           '<strong>Frame first</strong>: key, meter, form, tempo, texture. Then you are filling boxes, not staring at a page.',
@@ -143,7 +143,7 @@ MT.registerModule({
           '<strong>Polish</strong>: dynamics, a held final chord, repeats — and play it back with the tempo slider at 80% to catch clumsy voice leading.'
         ] },
         { type: 'exercise', html:
-          '<p>Write your own sixteen-bar piece following the six steps, in a different key and meter (try D major in 4/4, or A minor in 6/8). Keep a copy of each step in the <a href="#/workshop">workshop</a> — the motif alone, then the phrase, then the period, then the whole thing — and export the finished piece as MIDI. When it is done, go back to Lesson 1.1 and listen to Ode to Joy again: you will hear it differently now.</p>'
+          '<p>Write your own sixteen-bar piece following the six steps, in a different key and meter (try D major in 4/4, or A minor in 6/8). Keep a copy of each step — the motif alone, then the phrase, then the period, then the whole thing. When it is done, go back to Lesson 1.1 and listen to Ode to Joy again: you will hear it differently now.</p>'
         }
       ]
     }

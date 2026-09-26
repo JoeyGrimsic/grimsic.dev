@@ -45,7 +45,7 @@ MT.registerModule({
           why: '<p>It is probably the most widely known melody on earth, and it is built from nothing but the D major scale: no sharps or flats outside the key, and every note but a handful moves by step. Beethoven wrote it this way on purpose — a tune “for all people” had to be singable by anyone. That makes it the perfect first specimen: everything a melody needs, and nothing it doesn’t.</p>',
           note: 'The theme as it first appears, played by the cellos and basses (shown here in the treble clef, two octaves higher). Scale-degree numbers are printed under the notes.',
           abc:
-'X:1\nT:Ode to Joy\nC:Ludwig van Beethoven\nM:4/4\nL:1/4\nQ:1/4=126\nK:D\nF F G A | A G F E | D D E F | F3/2 E/2 E2 |\nw: 3 3 4 5 5 4 3 2 1 1 2 3 3 2 2\nF F G A | A G F E | D D E F | E3/2 D/2 D2 |\nw: 3 3 4 5 5 4 3 2 1 1 2 3 2 1 1\nE E F D | E F/2G/2 F D | E F/2G/2 F E | D E A, F- |\nw: 2 2 3 1 2 3 4 3 1 2 3 4 3 2 1 2 5 3\nF F G A | A G F E | D D E F | E3/2 D/2 D2 |]\nw: * 3 4 5 5 4 3 2 1 1 2 3 2 1 1\n',
+'X:1\nT:Ode to Joy\nC:Ludwig van Beethoven\nM:4/4\nL:1/4\nQ:1/4=126\nK:D\n"D"F F G A | "A7"A G "D"F E | "D"D D E F | "A"F3/2 E/2 E2 |\nw: 3 3 4 5 5 4 3 2 1 1 2 3 3 2 2\n"D"F F G A | "A7"A G "D"F E | "D"D D E F | "A"E3/2 D/2 "D"D2 |\nw: 3 3 4 5 5 4 3 2 1 1 2 3 2 1 1\n"A"E E "D"F D | "A7"E F/2G/2 "D"F D | "A7"E F/2G/2 "D"F "A"E | "D"D E "A"A, "D"F- |\nw: 2 2 3 1 2 3 4 3 1 2 3 4 3 2 1 2 5 3\n"D"F F G A | "A7"A G "D"F E | "D"D D E F | "A"E3/2 D/2 "D"D2 |]\nw: * 3 4 5 5 4 3 2 1 1 2 3 2 1 1\n',
           listen: [
             { bar: 1, label: 'Steps only', text: 'The first phrase climbs 3–3–4–5 and falls back 5–4–3–2. Nothing larger than a whole step. Watch the keyboard: the lit key just slides to its neighbour each time.' },
             { bar: 4, label: 'The question: ending on 2', text: 'Phrase one stops on E, the supertonic, with a dotted rhythm that leans forward. It is a comma, not a full stop — your ear expects more.' },
@@ -73,7 +73,7 @@ MT.registerModule({
           'Repeat with a change (a → a′). Exact repetition bores; total novelty confuses.'
         ] },
         { type: 'exercise', html:
-          '<p>Open the <a href="#/workshop">workshop</a>, choose the “single melody line” template and set <code>K:G</code>. Write an eight-bar melody using only the notes of G major, in quarter notes and half notes. Phrase one (bars 1–4) must end on A or D; phrase two must end on G. Use at most one leap per phrase. Play it back and mark where <em>your</em> high point is — then try moving it to bar 3 or bar 6 and hear how the balance changes.</p>'
+          '<p>At a piano, on paper or in any notation app, write an eight-bar melody in G major using only the notes of the G major scale, in quarter notes and half notes. Phrase one (bars 1–4) must end on A or D; phrase two must end on G. Use at most one leap per phrase. Play it back and mark where <em>your</em> high point is — then try moving it to bar 3 or bar 6 and hear how the balance changes.</p>'
         }
       ]
     },
@@ -108,7 +108,7 @@ MT.registerModule({
           why: '<p>Three short notes and a long one. No melody, no chord progression to speak of — just a rhythm, stated twice, that the entire first movement (and, in disguise, the whole symphony) grows from. It is the purest demonstration that a composer’s raw material can be almost nothing, provided it is <em>memorable</em>.</p>',
           note: 'Strings and clarinets in octaves. The bar starts with a rest: the motif begins <em>after</em> the downbeat, which is why it sounds like a fist hitting a table.',
           abc:
-'X:1\nT:Symphony No. 5 - opening\nC:Ludwig van Beethoven\nM:2/4\nL:1/8\nQ:1/2=108\nK:Cm\n%%score {V1 | V2}\nV:V1 clef=treble\nV:V2 clef=bass\n[V:V1] !ff!z [Gg] [Gg] [Gg] | !fermata![Ee]4 | z [Ff] [Ff] [Ff] | [Dd]4- | !fermata![Dd]4 |]\n[V:V2] z [G,,G,] [G,,G,] [G,,G,] | !fermata![E,,E,]4 | z [F,,F,] [F,,F,] [F,,F,] | [D,,D,]4- | !fermata![D,,D,]4 |]\n',
+'X:1\nT:Symphony No. 5 - opening\nC:Ludwig van Beethoven\nM:2/4\nL:1/8\nQ:1/2=108\nK:Cm\n%%score {V1 | V2}\nV:V1 clef=treble\nV:V2 clef=bass\n[V:V1] !ff!z "Cm"[Gg] [Gg] [Gg] | !fermata![Ee]4 | z "G7"[Ff] [Ff] [Ff] | [Dd]4- | !fermata![Dd]4 |]\n[V:V2] z [G,,G,] [G,,G,] [G,,G,] | !fermata![E,,E,]4 | z [F,,F,] [F,,F,] [F,,F,] | [D,,D,]4- | !fermata![D,,D,]4 |]\n',
           listen: [
             { bar: 1, label: 'The rest on the downbeat', text: 'Bar 1 begins with an eighth-note rest. The three Gs are an <em>upbeat</em> (anacrusis) rushing toward the E♭ on the next downbeat — short-short-short-LONG. The accent lands where the long note is.' },
             { bar: 2, label: 'The fermata', text: 'The pause sign (𝄐) over the E♭ tells the players to hold it longer than written. Beethoven stops the clock: the listener has no idea how long the note will last, which makes the silence after it electric.' },
@@ -137,7 +137,7 @@ MT.registerModule({
           'Silence is material. A well-placed <strong>rest</strong> is louder than a note.'
         ] },
         { type: 'exercise', html:
-          '<p>In the <a href="#/workshop">workshop</a>, set <code>M:2/4</code>, <code>L:1/8</code> and <code>K:Am</code>. Invent a four-note rhythmic cell that starts after a rest (for example <code>z A A A | c4</code>). Write eight bars using <em>only</em> that cell, moving it to different notes of the A minor scale and inverting it at least once. Then add one fermata. Does the piece still sound like one idea? It should.</p>'
+          '<p>In 2/4 and A minor, invent a four-note rhythmic cell that starts after a rest (for example: a rest, three eighth notes, then a long note). Write eight bars using <em>only</em> that cell, moving it to different notes of the A minor scale and inverting it at least once. Then add one fermata. Play it at a piano or in any notation app. Does the piece still sound like one idea? It should.</p>'
         }
       ]
     },
@@ -263,7 +263,7 @@ MT.registerModule({
           'Write a melody that is <strong>pure chord tones</strong> first; add stepwise decoration later.'
         ] },
         { type: 'exercise', html:
-          '<p>Load the “Pachelbel loop in D” template in the <a href="#/workshop">workshop</a>. The bass is there; the treble staff holds the chord symbols but no notes. Write two bars of quarter notes for the right hand using <em>only chord tones</em> of each chord, then two bars of eighth notes that connect chord tones by step. You have just written a variation — the way Pachelbel wrote twenty-eight of them.</p>'
+          '<p>Take Pachelbel’s ground bass from Figure 2 (D – A – B – F♯ – G – D – G – A, one note per beat, under the chords D – A – Bm – F♯m – G – D – G – A). Write two bars of quarter notes for the right hand using <em>only chord tones</em> of each chord, then two bars of eighth notes that connect chord tones by step, and play them over the bass at a piano or in any notation app. You have just written a variation — the way Pachelbel wrote twenty-eight of them.</p>'
         }
       ]
     }

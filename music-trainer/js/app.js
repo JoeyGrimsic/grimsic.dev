@@ -1,4 +1,4 @@
-/* Music Trainer — application shell: router, sidebar, lesson renderer, workshop, reference, labs. */
+/* Music Trainer — application shell: router, sidebar, lesson renderer, reference, labs. */
 (function () {
   'use strict';
 
@@ -45,7 +45,6 @@
       html += '</div>';
     });
     html += '<div class="extra">' +
-      '<a href="#/workshop" data-id="workshop"><span class="num">✎</span><span>Workshop — write your own</span><span></span></a>' +
       '<a href="#/reference" data-id="reference"><span class="num">☰</span><span>Quick reference</span><span></span></a>' +
       '</div></nav>';
     html += '<div class="progress-line"><span class="prog-text"></span><div class="bar"><i></i></div></div>';
@@ -135,7 +134,6 @@
     }
     html += '<div class="ex-actions">' +
       '<button type="button" class="btn small" data-midi="' + pid + '" data-name="' + esc(ex.id) + '"><svg viewBox="0 0 24 24" class="ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/></svg>Download MIDI</button>' +
-      '<button type="button" class="btn small" data-workshop="' + pid + '">Open in workshop</button>' +
       '<details class="abc-src"><summary>Show ABC source</summary><pre>' + esc(ex.abc) + '</pre></details>' +
       '</div>';
     html += '</section>';
@@ -184,7 +182,7 @@
     html += '<div class="complete-row"><button type="button" class="btn ' + (isDone(lesson.id) ? 'done' : '') + '" data-complete="' + esc(lesson.id) + '">' + (isDone(lesson.id) ? '✓ Completed — click to undo' : 'Mark lesson as complete') + '</button></div>';
     html += '<nav class="lesson-nav">' +
       (prev ? '<a class="btn" href="#/lesson/' + esc(prev.id) + '">← <span>' + esc(prev.title) + '</span></a>' : '<span></span>') +
-      (next ? '<a class="btn primary" href="#/lesson/' + esc(next.id) + '"><span>Next: ' + esc(next.title) + '</span> →</a>' : '<a class="btn primary" href="#/workshop">Go to the workshop →</a>') +
+      (next ? '<a class="btn primary" href="#/lesson/' + esc(next.id) + '"><span>Next: ' + esc(next.title) + '</span> →</a>' : '<a class="btn primary" href="#/reference">Quick reference →</a>') +
       '</nav></article>';
     return html;
   }
@@ -193,13 +191,13 @@
   function renderHome() {
     var html = '<section class="hero"><span class="eyebrow">A listening course in music theory and composition</span>' +
       '<h1>Learn theory from the pieces that defined it.</h1>' +
-      '<p class="lead">Every lesson pairs a concept with a short excerpt from a landmark work — Bach, Beethoven, Chopin, Satie, Joplin and more. Press play and watch the notation light up while the piano keyboard shows exactly which notes are sounding. Then use the same tools to write your own music.</p>' +
-      '<div class="actions"><a class="btn primary" href="#/lesson/' + esc(MT.allLessons()[0].id) + '">Start with lesson 1</a><a class="btn" href="#/workshop">Open the workshop</a></div></section>';
+      '<p class="lead">Every lesson pairs a concept with a short excerpt from a landmark work — Bach, Beethoven, Chopin, Satie, Joplin and more. Press play and watch the notation light up while the piano keyboard shows exactly which notes are sounding, which chord they belong to, and where the harmony goes next.</p>' +
+      '<div class="actions"><a class="btn primary" href="#/lesson/' + esc(MT.allLessons()[0].id) + '">Start with lesson 1</a><a class="btn" href="#/reference">Quick reference</a></div></section>';
     html += '<div class="feature-grid">' +
       '<div class="feature"><div class="glyph">𝄞</div><h3>Synchronized notation</h3><p>Engraved sheet music that follows the playback note by note, with a moving cursor.</p></div>' +
       '<div class="feature"><div class="glyph">♩</div><h3>Keyboard view</h3><p>A piano keyboard lights up the sounding pitches so harmony becomes visible.</p></div>' +
       '<div class="feature"><div class="glyph">◎</div><h3>Listen-for guides</h3><p>Every excerpt is annotated bar by bar: click a moment to jump straight to it.</p></div>' +
-      '<div class="feature"><div class="glyph">✎</div><h3>Compose</h3><p>Write your own phrases in the workshop, hear them instantly, and export MIDI.</p></div>' +
+      '<div class="feature"><div class="glyph">♫</div><h3>Chords made visible</h3><p>Every excerpt carries its chord symbols: a chord rail, a live readout and a second colour on the keyboard show the harmony under each moment.</p></div>' +
       '</div>';
     MT.modules.forEach(function (m, mi) {
       html += '<h2 id="mod-' + mi + '">' + esc(m.title) + '</h2>';
@@ -214,87 +212,9 @@
     });
     html += '<h2>How to use this site</h2><ul style="max-width:70ch"><li>Work through the modules in order — each lesson builds on the last. Each takes 10–20 minutes with the listening.</li>' +
       '<li>Play every example more than once. Use the tempo slider to slow dense passages, and click any note in the score to jump to it.</li>' +
-      '<li>Do the “Try it” exercise at the end of each lesson in the <a href="#/workshop">workshop</a>. Writing music is the only way theory sticks.</li>' +
+      '<li>Do the “Try it” exercise at the end of each lesson — at a piano, on paper or in any notation app. Writing music is the only way theory sticks.</li>' +
       '<li>All excerpts are public-domain works, transcribed from published editions and playable offline. Each can be exported as a MIDI file.</li></ul>';
     return html;
-  }
-
-  /* ---------------- workshop ---------------- */
-  var TEMPLATES = [
-    { name: 'Eight bars in C major (melody + bass)', abc:
-'X:1\nT:My first eight bars\nC:Your name\nM:4/4\nL:1/8\nQ:1/4=104\nK:C\n%%score {RH | LH}\nV:RH clef=treble\nV:LH clef=bass\n[V:RH] "C"E2 G2 c2 G2 | "F"A2 F2 A2 c2 | "G"B2 G2 d2 B2 | "C"c4 z4 |\n[V:LH] C,4 G,,4 | F,,4 C,4 | G,,4 D,4 | C,8 |\n[V:RH] "C"e2 c2 G2 E2 | "Am"A2 c2 e2 c2 | "F"A2 F2 "G"G2 B2 | "C"c8 |]\n[V:LH] C,4 G,,4 | A,,4 E,4 | F,,4 G,,4 | C,8 |]\n' },
-    { name: 'Pachelbel loop in D (write a melody over the ground bass)', abc:
-'X:1\nT:Melody over a ground bass\nM:4/4\nL:1/4\nQ:1/4=60\nK:D\n%%score {RH | LH}\nV:RH clef=treble\nV:LH clef=bass\n[V:RH] "D"z "A"z "Bm"z "F#m"z | "G"z "D"z "G"z "A"z |\n[V:LH] D, A,, B,, F,, | G,, D,, G,, A,, |\n[V:RH] "D"z "A"z "Bm"z "F#m"z | "G"z "D"z "G"z "A"z |]\n[V:LH] D, A,, B,, F,, | G,, D,, G,, A,, |]\n' },
-    { name: 'Waltz in A minor (3/4)', abc:
-'X:1\nT:Little waltz\nM:3/4\nL:1/4\nQ:1/4=140\nK:Am\n%%score {RH | LH}\nV:RH clef=treble\nV:LH clef=bass\n[V:RH] "Am"E2 A | c2 B | "E7"^G2 B | e3 | "Am"c2 A | "Dm"F2 A | "E7"^G B d | "Am"A3 |]\n[V:LH] A,, [CE][CE] | A,, [CE][CE] | E,, [B,E][B,E] | E,, [^G,B,][^G,B,] | A,, [CE][CE] | D, [FA][FA] | E,, [^G,D][^G,D] | A,, [CE]2 |]\n' },
-    { name: 'Four-chord loop (C – G – Am – F)', abc:
-'X:1\nT:Four chords\nM:4/4\nL:1/8\nQ:1/4=96\nK:C\n%%score {RH | LH}\nV:RH clef=treble\nV:LH clef=bass\n[V:RH] "C"z8 | "G"z8 | "Am"z8 | "F"z8 |\n[V:LH] C,2 [EG]2 C,2 [EG]2 | G,,2 [DG]2 G,,2 [DG]2 | A,,2 [CE]2 A,,2 [CE]2 | F,,2 [AC]2 F,,2 [AC]2 |\n[V:RH] "C"z8 | "G"z8 | "Am"z8 | "F"z8 |]\n[V:LH] C,2 [EG]2 C,2 [EG]2 | G,,2 [DG]2 G,,2 [DG]2 | A,,2 [CE]2 A,,2 [CE]2 | F,,2 [AC]2 F,,2 [AC]2 |]\n' },
-    { name: 'Single melody line (blank)', abc: 'X:1\nT:Melody sketch\nM:4/4\nL:1/4\nQ:1/4=100\nK:G\nG A B c | d2 B2 | c B A G | A4 |]\n' }
-  ];
-
-  var wsPlayer = null;
-
-  function renderWorkshop() {
-    var html = '<header class="lesson-head"><span class="eyebrow">Workshop</span><h1>Write your own music</h1>' +
-      '<p class="lead">Type music in ABC notation — a plain-text format for sheet music — and hear it engraved and played instantly. Start from a template, or open any lesson excerpt here and change it.</p></header>';
-    html += '<div class="ws-grid">' +
-      '<div class="ws-toolbar"><label>Template <select id="ws-template">' + TEMPLATES.map(function (t, i) { return '<option value="' + i + '">' + esc(t.name) + '</option>'; }).join('') + '</select></label>' +
-      '<button type="button" class="btn primary" id="ws-render">Render &amp; play</button>' +
-      '<button type="button" class="btn" id="ws-midi">Download MIDI</button>' +
-      '<span class="muted" style="font-size:.85rem">Tip: <kbd>Ctrl</kbd>+<kbd>Enter</kbd> renders.</span></div>' +
-      '<textarea class="ws-editor" id="ws-editor" spellcheck="false" aria-label="ABC notation editor"></textarea>' +
-      '<div class="ws-msg" id="ws-msg"></div>' +
-      '<div class="player" id="ws-player"></div></div>';
-    html += '<h2>ABC in five minutes</h2><div class="cheat">' +
-      '<div><strong>Notes and octaves</strong><code>C D E F G A B</code> is the octave starting at middle C. <code>c d e</code> is the octave above, <code>C, D,</code> the octave below, <code>c\' d\'</code> two above.</div>' +
-      '<div><strong>Lengths</strong>Relative to <code>L:</code>. With <code>L:1/8</code>: <code>C</code> = eighth, <code>C2</code> = quarter, <code>C4</code> = half, <code>C/</code> = sixteenth, <code>C3</code> = dotted quarter. <code>z2</code> is a rest.</div>' +
-      '<div><strong>Accidentals</strong><code>^F</code> = F♯, <code>_B</code> = B♭, <code>=B</code> = B♮. The key signature <code>K:D</code> supplies sharps and flats automatically. Minor keys: <code>K:Am</code>; modes: <code>K:Ddor</code>.</div>' +
-      '<div><strong>Bars, ties, slurs</strong><code>|</code> bar line, <code>|]</code> final, <code>|:</code> <code>:|</code> repeats. <code>C-C</code> ties, <code>(C D E)</code> slurs, <code>[CEG]</code> is a chord played together.</div>' +
-      '<div><strong>Header fields</strong><code>M:3/4</code> meter, <code>L:1/8</code> default note length, <code>Q:1/4=120</code> tempo, <code>K:G</code> key, <code>T:</code> title.</div>' +
-      '<div><strong>Chords and voices</strong><code>"Am"</code> before a note prints a chord symbol. Two staves: <code>%%score {RH | LH}</code>, then <code>[V:RH]</code> and <code>[V:LH]</code> lines carry each hand. <code>(3ABC</code> is a triplet.</div>' +
-      '</div>';
-    return html;
-  }
-
-  function mountWorkshop() {
-    var editor = document.getElementById('ws-editor');
-    var sel = document.getElementById('ws-template');
-    var msg = document.getElementById('ws-msg');
-    var host = document.getElementById('ws-player');
-    var initial = null;
-    try { initial = sessionStorage.getItem('mt.workshop.abc'); sessionStorage.removeItem('mt.workshop.abc'); } catch (e) { /* ignore */ }
-    if (!initial) { try { initial = localStorage.getItem('mt.workshop.draft'); } catch (e) { /* ignore */ } }
-    editor.value = initial || TEMPLATES[0].abc;
-
-    function render() {
-      if (wsPlayer) { wsPlayer.destroy(); wsPlayer = null; }
-      host.innerHTML = '';
-      var wrap = document.createElement('div');
-      wrap.className = 'player';
-      host.appendChild(wrap);
-      msg.className = 'ws-msg';
-      msg.textContent = '';
-      try {
-        wsPlayer = new MT.ScorePlayer(wrap, { abc: editor.value, pedal: 0.35 });
-        if (wsPlayer.warnings && wsPlayer.warnings.length) {
-          msg.className = 'ws-msg err';
-          msg.innerHTML = wsPlayer.warnings.map(function (w) { return String(w).replace(/<[^>]+>/g, ''); }).join('\n');
-        } else {
-          msg.textContent = 'Rendered ' + (wsPlayer.measureStarts ? wsPlayer.measureStarts.length : 0) + ' bars, ' + (wsPlayer.notes ? wsPlayer.notes.length : 0) + ' notes.';
-        }
-      } catch (e) {
-        msg.className = 'ws-msg err';
-        msg.textContent = 'Could not render: ' + (e.message || e);
-      }
-      try { localStorage.setItem('mt.workshop.draft', editor.value); } catch (e) { /* ignore */ }
-    }
-    document.getElementById('ws-render').addEventListener('click', render);
-    document.getElementById('ws-midi').addEventListener('click', function () { downloadMidi(editor.value, 'workshop'); });
-    sel.addEventListener('change', function () { editor.value = TEMPLATES[sel.value].abc; render(); });
-    editor.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); render(); } });
-    var t;
-    editor.addEventListener('input', function () { clearTimeout(t); t = setTimeout(function () { try { localStorage.setItem('mt.workshop.draft', editor.value); } catch (e) { /* ignore */ } }, 400); });
-    render();
   }
 
   /* ---------------- theory helpers for the labs ---------------- */
@@ -423,12 +343,6 @@
       content.innerHTML = renderLesson(lesson);
       setCrumbs([{ label: 'Home', href: '#/' }, { label: lesson.moduleTitle, href: '#/' }, { label: lesson.title }]);
       markActive(lesson.id);
-    } else if (hash.indexOf('#/workshop') === 0) {
-      document.title = 'Workshop — Music Trainer';
-      content.innerHTML = renderWorkshop();
-      setCrumbs([{ label: 'Home', href: '#/' }, { label: 'Workshop' }]);
-      markActive('workshop');
-      mountWorkshop();
     } else if (hash.indexOf('#/reference') === 0) {
       document.title = 'Reference — Music Trainer';
       content.innerHTML = renderReference();
@@ -462,12 +376,6 @@
     }
     t = e.target.closest('[data-midi]');
     if (t) { var pm = mounted[t.getAttribute('data-midi')]; if (pm) downloadMidi(pm.abc, t.getAttribute('data-name')); return; }
-    t = e.target.closest('[data-workshop]');
-    if (t) {
-      var pw = mounted[t.getAttribute('data-workshop')];
-      if (pw) { try { sessionStorage.setItem('mt.workshop.abc', pw.abc); } catch (err) { /* ignore */ } location.hash = '#/workshop'; }
-      return;
-    }
     t = e.target.closest('[data-complete]');
     if (t) {
       var id = t.getAttribute('data-complete');

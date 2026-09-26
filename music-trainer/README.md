@@ -3,8 +3,9 @@
 A self-contained website that teaches music theory and composition with a synchronized
 sheet-music player. Every lesson pairs a concept with a short excerpt from a landmark,
 public-domain work. Press play and the notation lights up note by note while a piano
-keyboard shows the sounding pitches; bar-by-bar listening guides jump straight to the
-moment being discussed.
+keyboard shows the sounding pitches in orange and the tones of the current chord in blue;
+a chord rail under the score and a current-chord readout name the harmony as it changes,
+and bar-by-bar listening guides jump straight to the moment being discussed.
 
 ## Run it
 
@@ -39,9 +40,17 @@ progressive enhancement; the site falls back to system fonts offline.
 Each lesson has explanatory text, playable theory figures, one or two annotated excerpts
 ("why this piece", "listen for", "the technique on display"), a composer's toolkit and an
 exercise. Two interactive labs (interval lab, chord lab) let you build and name intervals
-and chords on a clickable keyboard. The **Workshop** page is an ABC-notation editor with
-instant engraving, playback and MIDI export, so exercises can be done in the browser.
-A **Quick reference** page collects the tables.
+and chords on a clickable keyboard. A **Quick reference** page collects the tables.
+
+## Chord display
+
+Every excerpt carries chord symbols in its ABC (`"Am"`, `"G7/B"`, `"D (Neapolitan)"`). The
+player reads them back out of the rendered score and shows them three ways: a clickable
+chord rail under the notation (one chip per symbol, grouped by bar), a current-chord readout
+with the chord's notes, and a second colour on the piano keyboard marking the chord tones in a
+close voicing around middle C, underneath the orange keys that show what is actually sounding.
+Text in parentheses is shown as a comment instead of a chord (`"(chromatic slide)"`), so a
+passage can be labelled without pretending it has a name. `js/chords.js` does the parsing.
 
 ## Music sources and accuracy
 
@@ -80,14 +89,14 @@ index.html            page shell
 css/style.css         theme (light/dark), layout, player, labs
 js/core.js            namespace + lesson registry
 js/synth.js           Web Audio piano-style synthesizer
-js/keyboard.js        SVG piano keyboard (display + interactive)
-js/player.js          ScorePlayer: abcjs rendering, timing, cursor, transport, MIDI export
-js/app.js             router, sidebar, lesson renderer, workshop, reference, labs
+js/keyboard.js        SVG piano keyboard (display + interactive), sounding and chord layers
+js/chords.js          chord-symbol parser: name → pitch classes, voicing, spelled notes
+js/player.js          ScorePlayer: abcjs rendering, timing, cursor, chord rail/readout, transport, MIDI export
+js/app.js             router, sidebar, lesson renderer, reference, labs
 js/lessons/*.js       lesson content and ABC transcriptions (one file per module)
 vendor/abcjs-basic-min.js   abcjs 6 (MIT) — engraving, timing and MIDI generation
 scripts/              Node helpers: build-midi.js, check-abc.js
 midi/                 generated MIDI excerpts
 ```
 
-Progress ("mark lesson as complete"), the theme choice and workshop drafts are kept in
-`localStorage` only.
+Progress ("mark lesson as complete") and the theme choice are kept in `localStorage` only.

@@ -1,6 +1,7 @@
 /* ScorePlayer
    Renders ABC notation with abcjs, plays it through the built-in synth, and keeps the
-   sheet-music cursor, note highlighting and the piano keyboard in sync with the
+   sheet-music cursor, note highlighting, the piano keyboard and the chord display
+   (chord rail, current-chord readout, chord tones on the keyboard) in sync with the
    AudioContext clock. One clock for sound and picture, so nothing drifts. */
 (function () {
   'use strict';
@@ -55,7 +56,14 @@
     h.setAttribute('tabindex', '0');
     h.innerHTML =
       '<div class="sp-sheetwrap"><div class="sp-sheet"></div></div>' +
-      (this.showKeyboard ? '<div class="sp-kb"></div>' : '') +
+      (this.showKeyboard ?
+        '<div class="sp-chords" hidden aria-label="Chord progression"><div class="sp-chords-scroll"></div></div>' +
+        '<div class="sp-kbrow">' +
+          '<div class="sp-chordbox" hidden><span class="sp-chordbox-lbl">Current chord</span><strong class="sp-chord-name">—</strong>' +
+            '<span class="sp-chord-notes"></span><span class="sp-chord-comment"></span>' +
+            '<span class="sp-legend"><i class="sw sw-on"></i>sounding<i class="sw sw-chord"></i>chord tones</span></div>' +
+          '<div class="sp-kb"></div>' +
+        '</div>' : '') +
       '<div class="sp-controls">' +
         '<button type="button" class="sp-btn sp-play" title="Play / pause (space)" aria-label="Play">' + ICON_PLAY + ICON_PAUSE + '</button>' +
         '<button type="button" class="sp-btn sp-stop" title="Stop and rewind" aria-label="Stop">' + ICON_STOP + '</button>' +
@@ -76,6 +84,15 @@
     this.clockEl = h.querySelector('.sp-clock');
     this.tempoRange = h.querySelector('.sp-tempo-range');
     this.tempoVal = h.querySelector('.sp-tempo-val');
+    this.rail = h.querySelector('.sp-chords');
+    this.railScroll = h.querySelector('.sp-chords-scroll');
+    this.chordBox = h.querySelector('.sp-chordbox');
+    this.chordNameEl = h.querySelector('.sp-chord-name');
+    this.chordNotesEl = h.querySelector('.sp-chord-notes');
+    this.chordCommentEl = h.querySelector('.sp-chord-comment');
+    this.chips = [];
+    this.chords = [];
+    this.chordIdx = null;
 
     var self = this;
     this.playBtn.addEventListener('click', function () { self.toggle(); });
@@ -93,6 +110,16 @@
     this.range.addEventListener('pointerup', endScrub);
     this.tempoRange.addEventListener('input', function () { self.tempoVal.textContent = self.tempoRange.value + '%'; });
     this.tempoRange.addEventListener('change', function () { self.setTempo(self.tempoRange.value / 100); });
+    if (this.rail) {
+      this.rail.addEventListener('click', function (e) {
+        var chip = e.target.closest('.sp-chip');
+        if (chip) self.seekChord(parseInt(chip.getAttribute('data-i'), 10));
+      });
+      /* leave the rail alone for a moment after the reader scrolls it by hand */
+      var markRailScroll = function () { self.railUserScrollUntil = performance.now() + 2500; };
+      this.rail.addEventListener('wheel', markRailScroll, { passive: true });
+      this.rail.addEventListener('touchmove', markRailScroll, { passive: true });
+    }
     h.addEventListener('keydown', function (e) {
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
       if (e.code === 'Space') { e.preventDefault(); self.toggle(); }
@@ -136,7 +163,7 @@
     if (!this.visual) return;
     this.prepareTiming();
     this.drawTicks();
-    this.updateUI(this.positionMs);
+    this.drawChords();
     if (this.showKeyboard && !this.kb) {
       this.kb = new window.MT.PianoKeyboard(this.kbHost, { low: 48, high: 84 });
     }
@@ -145,6 +172,7 @@
       this.notes.forEach(function (n) { if (n.midi < lo) lo = n.midi; if (n.midi > hi) hi = n.midi; });
       this.kb.fit(lo, hi);
     }
+    this.updateUI(this.positionMs, true);
   };
 
   ScorePlayer.prototype.prepareTiming = function () {
@@ -193,6 +221,102 @@
     this.measureStarts = starts;
     /* abcjs does not report a pickup that sits inside a repeat, so also measure the first bar directly */
     if (!this.hasPickup && starts.length > 1 && starts[1].ms - starts[0].ms < this.msPerMeasure - 1) this.hasPickup = true;
+    this.collectChords();
+  };
+
+  /* ---------- Chords ---------- */
+
+  /* Every chord symbol written in the ABC ("Am", "G7/B", "D (Neapolitan)"), with the time it starts.
+     A symbol is mapped to the timing event that contains its source position, so it works on notes
+     and rests, in any voice, and appears once per pass through a repeat. */
+  ScorePlayer.prototype.collectChords = function () {
+    var v = this.visual;
+    var byChar = {};
+    this.events.forEach(function (ev) {
+      (ev.startCharArray || []).forEach(function (sc) { (byChar[sc] = byChar[sc] || []).push(ev); });
+    });
+    var known = Object.keys(byChar).map(Number).sort(function (a, b) { return a - b; });
+    var parse = window.MT.parseChord || function (name) { return { label: name, comment: '' }; };
+    var list = [];
+    (v.lines || []).forEach(function (line) {
+      (line.staff || []).forEach(function (staff) {
+        (staff.voices || []).forEach(function (voice) {
+          voice.forEach(function (el) {
+            if (!el.chord || el.startChar == null) return;
+            el.chord.forEach(function (c) {
+              if (c.position !== 'default' || !c.name || !String(c.name).trim()) return;
+              var evs = byChar[el.startChar];
+              if (!evs) {   /* symbol on something without a timing event: use the next played thing */
+                for (var i = 0; i < known.length; i++) if (known[i] > el.startChar) { evs = byChar[known[i]]; break; }
+              }
+              if (!evs) return;
+              var parsed = parse(c.name);
+              evs.forEach(function (ev) { list.push({ ms: ev.milliseconds, measure: ev.measureNumber, chord: parsed }); });
+            });
+          });
+        });
+      });
+    });
+    list.sort(function (a, b) { return a.ms - b.ms; });
+    var out = [];
+    list.forEach(function (c) { if (!out.length || c.ms - out[out.length - 1].ms > 1) out.push(c); });
+    this.chords = out;
+  };
+
+  ScorePlayer.prototype.drawChords = function () {
+    if (!this.rail) return;
+    var chords = this.chords || [];
+    var self = this;
+    this.chordIdx = null;
+    if (!chords.length) { this.rail.hidden = true; this.chordBox.hidden = true; this.chips = []; return; }
+    this.rail.hidden = false;
+    this.chordBox.hidden = false;
+    var html = '', lastBar = null;
+    chords.forEach(function (c, i) {
+      var bar = self.barLabel(c.measure);
+      var first = bar !== lastBar;
+      lastBar = bar;
+      html += '<button type="button" class="sp-chip' + (first ? ' bar-start' : '') + (c.chord.voicing ? '' : ' none') + '" data-i="' + i + '" title="Jump to bar ' + bar + '">' +
+        (first ? '<span class="sp-chip-bar">' + bar + '</span>' : '') +
+        window.MT.escapeHtml(c.chord.label || c.chord.comment || '—') + '</button>';
+    });
+    this.railScroll.innerHTML = html;
+    this.chips = Array.prototype.slice.call(this.railScroll.children);
+  };
+
+  ScorePlayer.prototype.updateChord = function (ms, force) {
+    var chords = this.chords;
+    if (!this.chordBox || !chords || !chords.length) return;
+    var idx = lowerBound(chords, 'ms', ms + 1) - 1;    /* last chord that has started */
+    if (idx === this.chordIdx && !force) return;
+    var prev = this.chordIdx;
+    this.chordIdx = idx;
+    if (prev != null && prev >= 0 && this.chips[prev]) this.chips[prev].classList.remove('cur');
+    var c = idx >= 0 ? chords[idx].chord : null;
+    if (idx >= 0 && this.chips[idx]) {
+      this.chips[idx].classList.add('cur');
+      this.scrollChipIntoView(this.chips[idx]);
+    }
+    this.chordNameEl.textContent = c && c.label ? c.label : '—';
+    this.chordNotesEl.textContent = c && c.notes ? c.notes.join('  ') : '';
+    this.chordCommentEl.textContent = c && c.comment ? c.comment : '';
+    if (this.kb) this.kb.setChord(c && c.voicing ? c.voicing : []);
+  };
+
+  ScorePlayer.prototype.scrollChipIntoView = function (chip) {
+    var rail = this.rail;
+    if (this.railUserScrollUntil && performance.now() < this.railUserScrollUntil) return;
+    var target = chip.offsetLeft + chip.offsetWidth / 2 - rail.clientWidth / 2;
+    target = Math.max(0, Math.min(target, rail.scrollWidth - rail.clientWidth));
+    if (Math.abs(rail.scrollLeft - target) < 4) return;
+    rail.scrollTo({ left: target, behavior: this.playing ? 'smooth' : 'auto' });
+  };
+
+  ScorePlayer.prototype.seekChord = function (i) {
+    var c = this.chords && this.chords[i];
+    if (!c) return;
+    this.seekMs(c.ms);
+    this.host.focus({ preventScroll: true });
   };
 
   ScorePlayer.prototype.barLabel = function (measureNumber) {
@@ -363,6 +487,7 @@
     this.barEl.textContent = 'Bar ' + bar;
     this.updateCursor(ms, force);
     this.updateKeyboard(ms);
+    this.updateChord(ms, force);
   };
 
   ScorePlayer.prototype.updateCursor = function (ms, force) {
