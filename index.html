@@ -146,7 +146,7 @@
       <div class="wrap">
         <h1>Joey Grimsic</h1>
         <p class="lede">I make games and tools. This cave is not a video: it is the lighting from Element, the voxel game I'm building, running live in your browser.</p>
-        <p class="hint"><span class="mouse">Move the light. Click the rock to dig.</span><span class="touch">Drag the light. Tap the rock to dig.</span></p>
+        <p class="hint"><span class="mouse">Click the rock to dig.</span><span class="touch">Tap the rock to dig.</span></p>
       </div>
     </div>
   </header>
@@ -219,8 +219,8 @@
     </div>
   </footer>
 
-  <script src="element/light.js" defer></script>
-  <script src="element/scene.js" defer></script>
+  <script src="element/light.js?v=2" defer></script>
+  <script src="element/scene.js?v=2" defer></script>
   <script>
     // The lamp follows the pointer across a project card.
     for (const card of document.querySelectorAll('a.card:not(.wide)')) card.addEventListener('pointermove', e => {

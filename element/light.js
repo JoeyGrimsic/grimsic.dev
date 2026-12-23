@@ -3,6 +3,8 @@
 //   lib/gl.js, lib/noise.js, core/noise.glsl, core/ground.glsl
 //   lib/look.glsl, core/radiance_cascades.glsl, core/radiance_cascades.js, core/slabs-medium.glsl
 //   lib/slabs-view.glsl, core/small_lamps.js, lib/slabs.js, lib/decor.js
+// Two changes from the lab's text: no WebGL 2 throws instead of replacing the page, and small lamps of other slabs are
+// moved off the target instead of being given w = 0 (see NEAR_VS).
 // scene.js drives it.
 const ElementLight = (() => {
 // ---- lib/gl.js ----
@@ -338,7 +340,7 @@ void main() {
 // ---- core/small_lamps.js ----
 // Small lamps. A lamp much narrower than a block shows as a faint star, because the short rays look in only a few directions. So the
 // cascades are given a wider lamp of the same strength, and the difference close by, which has an exact formula in open air, is added after.
-const NEAR_VS = `layout(location=0) in vec4 a; layout(location=1) in vec4 b; uniform vec3 uW; out vec2 vP; flat out vec4 vA, vB; void main(){ int i=gl_VertexID; vec2 e = vec2(i==1||i==2||i==4?1:-1, i==2||i==4||i==5?1:-1)*2.6; vA=a; vB=b; vP=a.xy+e; gl_Position = vec4(vP/uW.xy*2.-1., 0, abs(a.z-uW.z)<.5 ? 1. : 0.); }`;
+const NEAR_VS = `layout(location=0) in vec4 a; layout(location=1) in vec4 b; uniform vec3 uW; out vec2 vP; flat out vec4 vA, vB; void main(){ int i=gl_VertexID; vec2 e = vec2(i==1||i==2||i==4?1:-1, i==2||i==4||i==5?1:-1)*2.6; vA=a; vB=b; vP=a.xy+e; gl_Position = abs(a.z-uW.z)<.5 ? vec4(vP/uW.xy*2.-1., 0, 1) : vec4(2, 2, 2, 1); }`;
 const NEAR_FS = `in vec2 vP; flat in vec4 vA, vB; uniform sampler2D uCell; uniform int uSlab, uTall; layout(location=0) out vec4 o; layout(location=1) out vec4 o1;
 float F(float z){ if(z<3.75){ float t=z/3.75; t*=t; return exp(-z)*(1.+t*(3.5156229+t*(3.0899424+t*(1.2067492+t*(.2659732+t*(.0360768+t*.0045813)))))); } float t=3.75/z; return (.39894228+t*(.01328592+t*(.00225319-t*.00157565)))/sqrt(z); }
 bool shut(vec2 p){ int m = int(texelFetch(uCell, ivec2(floor(p))+ivec2(0,uSlab*uTall), 0).r*255.+.5); return m!=0 && m!=5; }

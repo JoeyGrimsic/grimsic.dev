@@ -1,6 +1,6 @@
 // The cave at the top of grimsic.dev. It is the "slabs" scene from Element's light lab, drawn live with light.js:
 // three layers of blocks, one behind the other, each working out its own light and leaking a little into the next.
-// The lamp follows the pointer, and pressing on rock digs through to the layer behind.
+// The lamp wanders on its own, and pressing on rock digs through to the layer behind.
 // If WebGL 2 or float render targets are missing, the hero gets the class "still" and shows element/poster.jpg instead.
 (() => {
   const hero = document.querySelector('.hero'), canvas = document.getElementById('scene');
@@ -9,7 +9,7 @@
   const still = () => { cancelAnimationFrame(raf); raf = 0; hero.classList.remove('live'); hero.classList.add('still'); };
   if (typeof ElementLight == 'undefined') return still();
   const { GLX, Slabs, LOOK, growGrass, growThreads, drawGrass, drawThreads, line, h21, fbm, mix, WARM } = ElementLight;
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; // no drifting lamp, no sway: the light only moves with the pointer
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; // no drifting lamp, no sway: a lit scene that holds still
 
   // How the rock, the air and the sky look (from the lab's slabs demo).
   const MAT = LOOK + `float extinction(int m,int s,vec2 p){ return SIG[m]; } vec3 bounce(int m,int s,ivec2 c){ return ALB[m]; } vec3 glowing(int m,int s,vec2 p){ return vec3(0); }`;
@@ -55,25 +55,20 @@ vec3 skyColor(vec2 d,vec2 px){ float g = clamp(.5+d.y*.7,0.,1.); vec3 c = mix(ve
     build(); w.screen(); ready = true;
   } catch (e) { return still(); }
 
-  // The lamp wanders on its own until a pointer arrives, then goes to it; it drifts back a while after the pointer has gone.
-  let hand = null, inside = false, lastHand = -1e9, follow = 0, digging = false, tap = null;
+  // Pressing on rock digs: a held mouse button digs along its path, a short touch that did not travel digs once.
+  let digging = false, tap = null;
   const at = e => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) * S.d, (e.clientY - r.top) * S.d]; };
   function dig(x, y) {
     const h = w.pick(x, y); if (!h) return;
     for (const [i, j] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const X = Math.floor(h.px - .5) + i, Y = Math.floor(h.py - .5) + j; if (X > 1 && Y > 1 && X < w.CW - 2 && Y < w.CH - 1 && Math.hypot(X + .5 - h.px, Y + .5 - h.py) < .95) w.set(X, Y, h.s, 0); }
     grass = grass.filter(b => w.at(b[6], b[7] - 1, b[8]) && !w.at(b[6], b[7], b[8])); threads = threads.filter(v => w.at(v.cx, v.cy + 1, v.s));
   }
-  hero.addEventListener('pointermove', e => {
-    if (e.pointerType != 'mouse' && !tap) return; // a finger moves the lamp only while it is down on the scene
-    hand = at(e); lastHand = performance.now(); inside = e.pointerType == 'mouse';
-    if (digging) dig(...hand);
-  });
-  hero.addEventListener('pointerleave', () => { inside = false; });
   canvas.addEventListener('pointerdown', e => {
-    if (e.pointerType == 'mouse') { if (e.button != 0) return; digging = true; hand = at(e); dig(...hand); try { canvas.setPointerCapture(e.pointerId); } catch (_) { } }
-    else { const p = at(e); tap = { x: e.clientX, y: e.clientY, t: performance.now(), p }; hand = p; lastHand = tap.t; }
+    if (e.pointerType == 'mouse') { if (e.button != 0) return; digging = true; dig(...at(e)); try { canvas.setPointerCapture(e.pointerId); } catch (_) { } }
+    else tap = { x: e.clientX, y: e.clientY, t: performance.now(), p: at(e) };
   });
-  canvas.addEventListener('pointerup', e => { // a short touch that did not travel is a dig
+  canvas.addEventListener('pointermove', e => { if (digging) dig(...at(e)); });
+  canvas.addEventListener('pointerup', e => {
     if (tap && performance.now() - tap.t < 450 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 12) dig(...tap.p);
     digging = false; tap = null;
   });
@@ -81,12 +76,9 @@ vec3 skyColor(vec2 d,vec2 px){ float g = clamp(.5+d.y*.7,0.,1.); vec3 c = mix(ve
   canvas.addEventListener('mousedown', e => e.preventDefault()); // dragging to dig should not select the text on top
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); still(); });
 
-  let lampP = [0, 0];
   function frame(dt, t) {
     const [cx, cy, dim, tall] = w.home, vw = w.vis; w.cam[0] = w.CW / 2 + Math.sin(t * .23) * 1.0;
-    const auto = [cx + Math.sin(t * .37) * dim * .42, cy + tall * .30 + Math.sin(t * .74 + 1) * dim * .10];
-    const want = hand && (inside || performance.now() - lastHand < 3500) ? 1 : 0; follow += (want - follow) * (1 - Math.exp(-dt * (want ? 7 : 1.3)));
-    if (hand) { const p = w.unproject(hand[0], hand[1], .5); lampP = [mix(auto[0], p[0], follow), mix(auto[1], p[1], follow)]; } else lampP = auto;
+    const lampP = [cx + Math.sin(t * .37) * dim * .42, cy + tall * .30 + Math.sin(t * .74 + 1) * dim * .10]; // the lamp drifts across the cave and back
     const a = [], b = [], fl = 1 + .05 * Math.sin(t * 9) + .04 * Math.sin(t * 23), z = .5;
     drawGrass(a, grass, t, .75); drawThreads(w, a, threads, t);
     w.lamp(lampP[0], lampP[1], 0, .42, WARM, 19 * fl); w.lamp(cx + 1.2, cy + tall * .17, 2, 1.6, [.45, .62, 1], .55); // the lamp, and the moon's light on the back wall
