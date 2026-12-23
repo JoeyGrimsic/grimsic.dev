@@ -3,207 +3,230 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>grimsic.dev</title>
+  <title>Joey Grimsic · grimsic.dev</title>
+  <meta name="description" content="Joey Grimsic's projects: Element, a voxel survival game, plus Music Trainer and other things built for the browser. The cave on the front page is Element's lighting, running live." />
+  <meta name="theme-color" content="#070912" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://grimsic.dev/" />
+  <meta property="og:title" content="Joey Grimsic · grimsic.dev" />
+  <meta property="og:description" content="Games and tools by Joey Grimsic. The cave on the front page is the lighting from Element, running live." />
+  <meta property="og:image" content="https://grimsic.dev/element/poster.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23070912'/%3E%3Cpath d='M0 0h16v5h-3v2h-1v9H4V7H3V5H0z' fill='%231b2236'/%3E%3Cpath d='M6 8h4v1h1v4h-1v1H6v-1H5V9h1z' fill='%23dbe8ff'/%3E%3Crect x='12' y='8' width='2' height='2' fill='%23ffa55c'/%3E%3C/svg%3E" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-    html { background: #0d0d0f; }
-
     :root {
-      --bg: #0d0d0f;
-      --surface: #17171a;
-      --border: #2a2a30;
-      --accent: #1d6fde;
-      --text: #e8e8f0;
-      --muted: #7a7a8a;
-      --radius: 12px;
+      --night: #070912;   /* the dark behind everything */
+      --rock: #10141f;    /* unlit rock: the page below the cave */
+      --moon: #e6eeff;    /* text */
+      --dim: #97a3bf;     /* quieter text */
+      --line: rgba(219, 232, 255, .13);
+      --teal: #5fe6b3;    /* the glow threads */
+      --warm: #ffa55c;    /* the lamp */
+      --mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --pad: clamp(1.25rem, 4vw, 3rem);
     }
 
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 4rem 1.5rem 3rem;
-    }
+    html { background: var(--rock); scroll-behavior: smooth; }
+    body { color: var(--moon); font: 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    :focus-visible { outline: 2px solid var(--warm); outline-offset: 3px; }
 
+    /* ---------- the cave ---------- */
     .hero {
-      text-align: center;
-      max-width: 600px;
-      margin-bottom: 4rem;
+      position: relative; height: 100vh; height: 100svh; min-height: 30rem;
+      background: var(--night); overflow: hidden; isolation: isolate;
     }
-    .hero-name {
-      font-size: clamp(2rem, 6vw, 3.5rem);
-      font-weight: 800;
-      letter-spacing: -1px;
-      background: linear-gradient(135deg, #3b82f6, #1d6fde, #1e40af);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      margin-bottom: 0.75rem;
+    #scene {
+      position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+      opacity: 0; transition: opacity 1.2s ease;
+      touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: crosshair;
     }
-    .hero-bio {
-      color: var(--muted);
-      font-size: 1.05rem;
-      line-height: 1.6;
+    .hero.live #scene { opacity: 1; }
+    .hero.still { background: var(--night) url(element/poster.jpg) center / cover no-repeat; }
+    .hero.still #scene, .hero.still .hint { display: none; }
+    .hero::after { /* the floor darkens into the rock the rest of the page is cut from */
+      content: ""; position: absolute; inset: auto 0 0 0; height: 38%; z-index: 1; pointer-events: none;
+      background: linear-gradient(to bottom, rgba(16, 20, 31, 0) 0%, rgba(16, 20, 31, .5) 50%, var(--rock) 100%);
     }
+    .hero > nav, .intro { position: absolute; z-index: 2; pointer-events: none; }
+    .hero a { pointer-events: auto; }
 
-    .grid {
-      width: 100%;
-      max-width: 780px;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 1.25rem;
+    .hero > nav, .intro { left: 0; right: 0; padding-left: max(var(--pad), env(safe-area-inset-left)); padding-right: max(var(--pad), env(safe-area-inset-right)); }
+    .hero > nav { top: 0; padding-top: max(1.1rem, env(safe-area-inset-top)); padding-bottom: 1.1rem; }
+    .hero > nav .wrap {
+      display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+      font: 500 .9rem/1 var(--mono); letter-spacing: .02em;
+      text-shadow: 0 0 12px var(--night), 0 1px 2px var(--night);
     }
+    .hero > nav a { text-decoration: none; opacity: .78; transition: opacity .2s, color .2s; padding: .5rem 0; }
+    .hero > nav a:hover { opacity: 1; color: var(--warm); }
+    .hero > nav .mark { opacity: 1; }
+    .hero > nav .links { display: flex; gap: clamp(1rem, 3vw, 2rem); }
 
+    .intro {
+      bottom: clamp(1.75rem, 6vh, 4rem);
+      text-shadow: 0 0 18px var(--night), 0 1px 3px var(--night);
+    }
+    .intro h1 { max-width: 40rem; font: 700 clamp(2.4rem, 7.5vw, 4.6rem)/1 var(--mono); letter-spacing: -.045em; }
+    .intro .lede { margin-top: 1rem; font-size: clamp(1rem, 1.6vw, 1.15rem); color: #c9d4ee; max-width: 34em; text-wrap: pretty; }
+    .hint { margin-top: 1.1rem; font: .8rem/1.4 var(--mono); color: var(--teal); letter-spacing: .03em; display: flex; align-items: center; gap: .6rem; }
+    .hint::before { content: ""; width: .5rem; height: .5rem; background: var(--warm); box-shadow: 0 0 10px 2px rgba(255, 165, 92, .7); flex: none; }
+    .hint .touch { display: none; }
+    @media (hover: none) { .hint .mouse { display: none; } .hint .touch { display: inline; } }
+
+    /* ---------- below the cave ---------- */
+    main, footer {
+      padding-left: max(var(--pad), env(safe-area-inset-left)); padding-right: max(var(--pad), env(safe-area-inset-right));
+    }
+    main {
+      padding-top: clamp(3rem, 8vw, 5.5rem); padding-bottom: clamp(3rem, 8vw, 6rem);
+      /* strata: the same wavy seams the cave's rock has */
+      background: var(--rock) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='620' height='168' fill='none' stroke='%23070912' stroke-opacity='.5' stroke-width='1.4' stroke-linejoin='round'%3E%3Cpath d='M0 17l38-2 30 4 44-5 52 3 22 5 58-6 46 2 34 5 62-7 50 3 40-4 48 4 56-2'/%3E%3Cpath d='M0 61l52 4 34-6 60 2 28 6 44-3 66-5 30 4 52 2 40-6 58 5 46-2 50 4 60-5'/%3E%3Cpath d='M0 98l30-4 64 5 40-2 36 5 70-6 26 3 48 4 60-7 44 2 38 5 54-4 50 3 60-4'/%3E%3Cpath d='M0 143l46 3 40-5 28 4 62 2 50-6 36 5 58-2 32 4 64-6 42 3 54 4 48-5 60 2'/%3E%3Cpath d='M212 22l-6 20 5 22M468 103l7 18-4 24' stroke-opacity='.3'/%3E%3C/svg%3E");
+    }
+    .wrap { max-width: 68rem; margin: 0 auto; }
+    h2.section { font: 500 .8rem/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--dim); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 1rem; }
+    h2.section::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+    @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+
+    /* A card is a chamber dug out of the rock. The lamp follows the pointer across it (--mx, --my set in the script below). */
     .card {
-      background: var(--surface);
-      border: 1px solid rgba(255,255,255,0.07);
-      border-radius: var(--radius);
-      padding: 1.5rem;
-      text-decoration: none;
-      color: inherit;
-      display: flex;
-      flex-direction: column;
-      gap: 0.6rem;
-      transition: border-color 0.2s, transform 0.15s, box-shadow 0.2s;
+      position: relative; display: flex; flex-direction: column; gap: .7rem;
+      padding: clamp(1.25rem, 3vw, 1.9rem); color: inherit; text-decoration: none;
+      background:
+        radial-gradient(26rem circle at var(--mx, 50%) var(--my, -30%), rgba(255, 165, 92, var(--lamp, 0)), transparent 62%),
+        var(--night);
+      border: 1px solid var(--line);
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .35), inset 0 12px 28px rgba(0, 0, 0, .45);
+      transition: border-color .25s, --lamp .35s;
     }
-    .card:hover {
-      border-color: rgba(29, 111, 222, 0.7);
-      transform: translateY(-2px);
-      box-shadow: 0 8px 32px rgba(29, 111, 222, 0.2);
-    }
+    @property --lamp { syntax: "<number>"; inherits: true; initial-value: 0; }
+    a.card:hover, a.card:focus-visible { --lamp: .16; border-color: rgba(255, 165, 92, .55); }
+    .card.wide { grid-column: 1 / -1; --lamp: .07; --mx: 88%; --my: 0%; }
+    .card.wide .desc { max-width: 46em; }
 
-    .card.featured {
-      grid-column: 1 / -1;
-      border-color: rgba(29, 111, 222, 0.35);
-    }
+    .tag { font: 500 .72rem/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--teal); display: flex; align-items: center; gap: .6rem; }
+    .tag .status { color: var(--warm); }
+    .tag .status::before { content: "· "; color: var(--dim); }
+    .card h3 { font: 700 clamp(1.3rem, 2.4vw, 1.7rem)/1.15 var(--mono); letter-spacing: -.03em; }
+    .desc { color: var(--dim); font-size: .95rem; text-wrap: pretty; }
+    .chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .2rem; list-style: none; }
+    .chips li { font: .72rem/1 var(--mono); color: var(--dim); padding: .38rem .55rem; border: 1px solid var(--line); background: rgba(219, 232, 255, .04); }
+    .go { margin-top: auto; padding-top: .6rem; font: 500 .85rem/1 var(--mono); color: var(--warm); }
+    .go span { display: inline-block; transition: transform .2s; }
+    a.card:hover .go span { transform: translateX(4px); }
+    a.card.up:hover .go span { transform: translateY(-3px); }
 
-    .card-tag {
-      font-size: 0.7rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--accent);
-    }
-    .card.featured .card-tag { color: #60a5fa; }
+    footer { padding-top: 1.5rem; padding-bottom: max(2rem, env(safe-area-inset-bottom)); background: var(--night); border-top: 1px solid var(--line); font: .78rem/1.5 var(--mono); color: var(--dim); }
+    footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 2rem; }
+    footer a { text-decoration: none; }
+    footer a:hover { color: var(--warm); }
 
-    .card-title {
-      font-size: 1.25rem;
-      font-weight: 700;
-      letter-spacing: -0.3px;
-    }
-
-    .card-desc {
-      font-size: 0.9rem;
-      color: var(--muted);
-      line-height: 1.55;
-    }
-
-    .card-stack {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.4rem;
-      margin-top: 0.25rem;
-    }
-    .chip {
-      font-size: 0.72rem;
-      background: rgba(255,255,255,0.06);
-      color: var(--muted);
-      padding: 3px 9px;
-      border-radius: 99px;
-      border: 1px solid rgba(255,255,255,0.06);
-    }
-
-    .card-arrow {
-      margin-top: auto;
-      padding-top: 0.75rem;
-      font-size: 0.85rem;
-      color: var(--accent);
-      display: flex;
-      align-items: center;
-      gap: 0.3rem;
-    }
-
-    .github-widget {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      margin-top: 1.25rem;
-      padding: 0.45rem 1rem;
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 99px;
-      background: rgba(255,255,255,0.05);
-      color: var(--muted);
-      text-decoration: none;
-      font-size: 0.85rem;
-      transition: border-color 0.2s, color 0.2s, background 0.2s;
-    }
-    .github-widget:hover {
-      border-color: var(--accent);
-      color: var(--text);
-      background: rgba(29,111,222,0.1);
-    }
-    .github-widget svg { flex-shrink: 0; }
-
-    footer {
-      margin-top: 4rem;
-      font-size: 0.75rem;
-      color: var(--muted);
-    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } #scene, .card, .go span { transition: none; } }
   </style>
 </head>
 <body>
 
-  <section class="hero">
-    <h1 class="hero-name">grimsic.dev</h1>
-    <p class="hero-bio">Building things with code. Currently exploring cloud infrastructure, AI pipelines, and interactive web experiences.</p>
-    <a class="github-widget" href="https://github.com/JoeyGrimsic" target="_blank" rel="noopener">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.009-.868-.013-1.703-2.782.605-3.369-1.34-3.369-1.34-.454-1.154-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 12 6.836a9.59 9.59 0 0 1 2.504.337c1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.202 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z"/>
-      </svg>
-      JoeyGrimsic
-    </a>
-  </section>
-
-  <div class="grid">
-
-    <a class="card featured" href="/music-trainer/">
-      <span class="card-tag">Featured Project</span>
-      <h2 class="card-title">Music Trainer</h2>
-      <p class="card-desc">
-        Learn music theory and composition through landmark public-domain works. Sheet music
-        lights up note by note in sync with a live piano keyboard, bar-by-bar listening guides
-        jump straight to the moment being discussed, and interactive labs plus an ABC-notation
-        workshop let you build chords, write your own pieces and export MIDI, all in the browser.
-      </p>
-      <div class="card-stack">
-        <span class="chip">JavaScript</span>
-        <span class="chip">Web Audio API</span>
-        <span class="chip">abcjs</span>
-        <span class="chip">SVG</span>
-        <span class="chip">HTML / CSS</span>
+  <header class="hero" id="top">
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <nav aria-label="Site">
+      <div class="wrap">
+        <a class="mark" href="/">grimsic.dev</a>
+        <span class="links">
+          <a href="#projects">Projects</a>
+          <a href="https://github.com/JoeyGrimsic" target="_blank" rel="noopener">GitHub</a>
+        </span>
       </div>
-      <span class="card-arrow">Launch app →</span>
-    </a>
-
-    <a class="card" href="/tuxedo/tuxedo.html">
-      <span class="card-tag">Project</span>
-      <h2 class="card-title">Tuxedo</h2>
-      <p class="card-desc">A static web page experiment.</p>
-      <div class="card-stack">
-        <span class="chip">HTML</span>
-        <span class="chip">CSS</span>
+    </nav>
+    <div class="intro">
+      <div class="wrap">
+        <h1>Joey Grimsic</h1>
+        <p class="lede">I make games and tools. This cave is not a video: it is the lighting from Element, the voxel game I'm building, running live in your browser.</p>
+        <p class="hint"><span class="mouse">Move the light. Click the rock to dig.</span><span class="touch">Drag the light. Tap the rock to dig.</span></p>
       </div>
-      <span class="card-arrow">View →</span>
-    </a>
+    </div>
+  </header>
 
-  </div>
+  <main id="projects">
+    <div class="wrap">
+      <h2 class="section">Projects</h2>
+      <div class="grid">
 
-  <footer>Joey Grimsic · grimsic.dev</footer>
+        <a class="card wide up" href="#top">
+          <span class="tag">Game <span class="status">In development</span></span>
+          <h3>Element</h3>
+          <p class="desc">
+            A 2.5D voxel survival game. The world is three layers of blocks stacked in depth, and each
+            layer works out its own light. Where two layers are both open, a little light steps across,
+            so a lamp behind an arch spills forward through it and a hole you dig lets the glow of the
+            next layer out. The cave at the top of this page is that lighting, drawn live.
+          </p>
+          <ul class="chips">
+            <li>Unreal Engine 5</li>
+            <li>C++</li>
+            <li>GLSL</li>
+            <li>WebGL 2</li>
+          </ul>
+          <span class="go">Back to the cave <span>↑</span></span>
+        </a>
 
+        <a class="card" href="/music-trainer/">
+          <span class="tag">Web app</span>
+          <h3>Music Trainer</h3>
+          <p class="desc">
+            Music theory and composition taught through landmark public-domain works. Sheet music lights
+            up note by note in sync with a piano keyboard that shows the sounding notes and the current
+            chord, listening guides jump straight to the bar being discussed, and interval and chord labs
+            let you build harmony yourself.
+          </p>
+          <ul class="chips">
+            <li>JavaScript</li>
+            <li>Web Audio API</li>
+            <li>abcjs</li>
+            <li>SVG</li>
+          </ul>
+          <span class="go">Launch app <span>→</span></span>
+        </a>
+
+        <a class="card" href="/tuxedo/tuxedo.html">
+          <span class="tag">Tool</span>
+          <h3>Tuxedo</h3>
+          <p class="desc">
+            A cutting-stock optimizer. Upload a spreadsheet of the rods you have and the pieces you
+            need, and it plans the cuts to waste as little as possible, draws each rod as a colour-coded
+            diagram and exports the plan back to Excel.
+          </p>
+          <ul class="chips">
+            <li>JavaScript</li>
+            <li>SheetJS</li>
+            <li>First-fit decreasing</li>
+          </ul>
+          <span class="go">Open tool <span>→</span></span>
+        </a>
+
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Joey Grimsic · grimsic.dev</span>
+      <a href="https://github.com/JoeyGrimsic" target="_blank" rel="noopener">github.com/JoeyGrimsic</a>
+    </div>
+  </footer>
+
+  <script src="element/light.js" defer></script>
+  <script src="element/scene.js" defer></script>
+  <script>
+    // The lamp follows the pointer across a project card.
+    for (const card of document.querySelectorAll('a.card:not(.wide)')) card.addEventListener('pointermove', e => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', (e.clientX - r.left) + 'px'); card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    });
+  </script>
 </body>
 </html>
